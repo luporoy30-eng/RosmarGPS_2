@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RosmarGPS</title>
+
+    <script src='https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js'></script>
+    <link href='https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css' rel='stylesheet' />
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Arial', sans-serif; }
+        #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+        .info-box {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            background: #1E1E1E;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            z-index: 1;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            min-width: 250px;
+        }
+        .info-box h3 { margin: 0 0 10px 0; color: #00FF00; font-size: 16px; text-transform: uppercase;}
+        .info-box p { margin: 5px 0; font-size: 14px; color: #FFFFFF; }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+    <div class="info-box">
+        <h3>📍 Monitoreo Activo</h3>
+        <p id="latText">Latitud: --</p>
+        <p id="lngText">Longitud: --</p>
+        <p id="timeText">Hora: --</p>
+    </div>
+
+    <script>
+        mapboxgl.accessToken = 'pk.eyJ1Ijoicm9zbWFyMzAiLCJhIjoiY21zdTFoZGM1MHFkcjJ5cHhpZTQ4dG0ydiJ9.LtkQb0HSiBJZ0ZxBSsA8Yw'; 
+        
+        const map = new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/mapbox/streets-v12',
+            center: [-68.155439, -16.527245], 
+            zoom: 15
+        });
+
+        const marker = new mapboxgl.Marker({ color: 'red' })
+            .setLngLat([-68.155439, -16.527245])
+            .addTo(map);
+
+        const firebaseConfig = {
+  apiKey: "AIzaSyAfd5f8Vs5WkipdxmPzBr9ZrafvQERxEJE",
+  authDomain: "rosmargps.firebaseapp.com",
+  databaseURL: "https://rosmargps-default-rtdb.firebaseio.com",
+  projectId: "rosmargps",
+  storageBucket: "rosmargps.firebasestorage.app",
+  messagingSenderId: "924300093280",
+  appId: "1:924300093280:web:5cf2201b90cdb9ccf32005",
+  measurementId: "G-9XQJLD6BMG"
+};
+
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const refUbicacion = database.ref('UbicacionTelefono');
+        refUbicacion.on('value', (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                const lat = data.latitud;
+                const lng = data.longitud;
+                const hora = data.hora;
+
+                document.getElementById('latText').innerText = `Latitud: ${lat}`;
+                document.getElementById('lngText').innerText = `Longitud: ${lng}`;
+                document.getElementById('timeText').innerText = `Hora: ${hora}`;
+
+                marker.setLngLat([lng, lat]);
+            
+                map.flyTo({ center: [lng, lat], zoom: 16 });
+            }
+        });
+    </script>
+</body>
+</html>
